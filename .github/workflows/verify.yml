@@ -1,0 +1,50 @@
+name: Verify Medylink
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: patient-management
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check shared contracts
+        run: |
+          cmp patient-service/src/main/proto/patient_event.proto analytics-service/src/main/proto/patient_event.proto
+          cmp patient-service/src/main/proto/billing_service.proto billing-service/src/main/proto/billing_service.proto
+      - name: Build and test
+        run: ./patient-service/mvnw -B -ntp clean verify
+      - name: Synthesize emulator stack
+        run: |
+          cd infrastructure
+          ../patient-service/mvnw -B -ntp compile exec:java
+          test -s cdk.out/localstack.template.json
+      - name: Start isolated services
+        run: |
+          python3 init-env.py
+          docker compose config -q
+          docker compose -f compose.yaml -f compose.prebuilt.yaml build
+          docker compose up -d --no-build
+      - name: Exercise API, downstream delivery and persistence
+        run: |
+          python3 smoke.py --compose
+          ./patient-service/mvnw -B -ntp -f integration-tests/pom.xml test
+      - if: failure()
+        run: docker compose ps -a
+      - if: always() && hashFiles('patient-management/.env') != ''
+        run: docker compose down
