@@ -28,11 +28,11 @@ jobs:
           cmp patient-service/src/main/proto/patient_event.proto analytics-service/src/main/proto/patient_event.proto
           cmp patient-service/src/main/proto/billing_service.proto billing-service/src/main/proto/billing_service.proto
       - name: Build and test
-        run: ./patient-service/mvnw -B -ntp clean verify
+        run: mvn -B -ntp clean verify
       - name: Synthesize emulator stack
         run: |
           cd infrastructure
-          ../patient-service/mvnw -B -ntp compile exec:java
+          mvn -B -ntp compile exec:java
           test -s cdk.out/localstack.template.json
       - name: Start isolated services
         run: |
@@ -43,8 +43,8 @@ jobs:
       - name: Exercise API, downstream delivery and persistence
         run: |
           python3 smoke.py --compose
-          ./patient-service/mvnw -B -ntp -f integration-tests/pom.xml test
-      - if: failure()
+          mvn -B -ntp -f integration-tests/pom.xml test
+      - if: failure() && hashFiles('patient-management/.env') != ''
         run: docker compose ps -a
       - if: always() && hashFiles('patient-management/.env') != ''
         run: docker compose down
