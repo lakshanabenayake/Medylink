@@ -1,0 +1,10 @@
+# Reuse the exact JARs verified by Maven without compiling inside each image.
+x-runtime: &runtime
+  build:
+    dockerfile: ../Dockerfile.runtime
+services:
+  patient-service: *runtime
+  auth-service: *runtime
+  billing-service: *runtime
+  analytics-service: *runtime
+  api-gateway: *runtime

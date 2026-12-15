@@ -1,0 +1,7 @@
+services:
+  patient-service-db:
+    ports: ["127.0.0.1:5000:5432"]
+  auth-service-db:
+    ports: ["127.0.0.1:5001:5432"]
+  billing-service:
+    ports: ["127.0.0.1:9001:9001", "127.0.0.1:4001:4001"]

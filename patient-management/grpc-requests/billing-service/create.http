@@ -1,0 +1,3 @@
+GRPC localhost:9001/BillingService/CreateBillingAccount
+
+{"patientId":"demo-1","name":"Demo Patient","email":"demo@example.com"}
