@@ -42,7 +42,7 @@ The **course** describes what the instructor builds. The **kit** supplies indepe
 
 ### Choose a starting point
 
-- **Run the system first.** Unzip the companion project, follow page 3 and use the patient ID printed by the smoke test to check both downstream services.
+- **Run the system first.** Clone Medylink and enter the patient-management directory, follow page 3 and use the patient ID printed by the smoke test to check both downstream services.
 - **Build it yourself.** Create the modules on page 5. Complete the patient service against H2 before introducing Docker, gRPC and Kafka. Add the gateway and auth next. Compare each step with the matching source folder.
 - **Reproduce the deployment exercise.** Finish the local tests before starting the emulator. The deployment uses a local AWS simulation. A live AWS deployment requires a separate design review.
 
@@ -354,7 +354,7 @@ message PatientEvent {
 
 Copy the event contract to analytics as well. Set `SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092` on both services. Configure `spring.kafka.producer.key-serializer` and `value-serializer` with the full names of `StringSerializer` and `ByteArraySerializer` under `org.apache.kafka.common.serialization`.
 
-Inject `KafkaTemplate<String, byte[]>`. After the billing reply, build a `PatientEvent` from the saved row. Call `setEventType("PATIENT_CREATED")` and send `kafka.send("patient", id, event.toByteArray())`. This overload supplies no explicit key. A string key serializer alone does not set a key.
+Inject `KafkaTemplate<String, byte[]>`. After the billing reply, build a `PatientEvent` from the saved row. Call `setEventType("PATIENT_CREATED")` and send `kafka.send("patient", id, event.toByteArray())`. The patient UUID string is the Kafka record key.
 
 > **Check delivery.** Catch immediate send errors and inspect the returned future with `whenComplete`. A 200 response cannot guarantee that Kafka acknowledged the record. Base64 in a viewer is only a representation of the serialized bytes. Decode with the generated Protobuf class locally.
 
@@ -537,8 +537,8 @@ In each test class, set `RestAssured.baseURI` in `@BeforeAll`. Arrange a payload
 | Test or manual exercise | Expected evidence |
 |---|---|
 | AuthIntegrationTest | Correct credentials yield 200 with a nonempty token. Invalid credentials yield 401. |
-| PatientIntegrationTest | Login followed by GET returns 200 and an array. Missing and fabricated tokens return 401. |
-| `smoke.py` | Checks both specifications, token validation, CRUD, duplicate email, missing registration and deletion. Match the printed ID to the downstream logs manually. |
+| PatientIntegrationTest | Login followed by GET returns 200 and an array. Missing and fabricated tokens return 401. Four concurrent registrations for one email return one 200 and three 400 responses. |
+| `smoke.py` | Checks both specifications, token validation, CRUD, duplicate email, missing registration and deletion. Match the printed ID to both downstream logs, or use `python3 smoke.py --compose` to check automatically and test restart persistence. |
 | Validation boundary | Test a 100-character name and then 101, blank address, invalid email, impossible birth date and malformed UUID. Only valid inputs pass. |
 | Update boundary | An unchanged email succeeds. A different patient’s email fails. A missing UUID returns the course’s 400. A supplied registration change must leave the database value intact. |
 | Token boundary | Test an expired or altered signature. Expect 401. Simulate expiry with a short test lifetime in an isolated test profile. |
