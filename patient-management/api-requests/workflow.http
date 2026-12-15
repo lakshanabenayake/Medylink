@@ -1,0 +1,36 @@
+@base = http://localhost:4004
+### Login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"testuser@test.com","password":"password123"}
+
+> {% client.global.set("token", response.body.token); %}
+
+### Validate
+GET {{base}}/auth/validate
+Authorization: Bearer {{token}}
+
+### List
+GET {{base}}/api/patients
+Authorization: Bearer {{token}}
+
+### Create with a unique email
+POST {{base}}/api/patients
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name":"Demo Patient","email":"demo-{{$uuid}}@example.com","address":"1 Demo Road","dateOfBirth":"1999-03-08","registeredDate":"2025-01-01"}
+
+> {% client.global.set("id", response.body.id); client.global.set("email", response.body.email); %}
+
+### Edit
+PUT {{base}}/api/patients/{{id}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name":"Updated Demo","email":"{{email}}","address":"1 Demo Road","dateOfBirth":"1999-03-08"}
+
+### Delete
+DELETE {{base}}/api/patients/{{id}}
+Authorization: Bearer {{token}}
