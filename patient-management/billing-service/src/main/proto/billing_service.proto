@@ -1,0 +1,16 @@
+syntax = "proto3";
+option java_package = "billing";
+option java_multiple_files = true;
+
+message BillingRequest {
+  string patientId = 1;
+  string name = 2;
+  string email = 3;
+}
+message BillingResponse {
+  string accountId = 1;
+  string status = 2;
+}
+service BillingService {
+  rpc CreateBillingAccount(BillingRequest) returns (BillingResponse);
+}

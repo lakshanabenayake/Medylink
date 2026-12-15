@@ -1,0 +1,7 @@
+.env
+**/target/
+**/cdk.out/
+.idea/
+*.iml
+*.log
+http-client.private.env.json
