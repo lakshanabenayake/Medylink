@@ -1,0 +1,15 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.pm</groupId>
+  <artifactId>medylink</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>billing-service</module>
+    <module>analytics-service</module>
+    <module>patient-service</module>
+    <module>auth-service</module>
+    <module>api-gateway</module>
+    <module>infrastructure</module>
+  </modules>
+</project>
